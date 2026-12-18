@@ -104,7 +104,7 @@ function appointments(){
  data.sort((a,b)=>a.date.localeCompare(b.date)||a.t-b.t);
  $('#list').innerHTML=data.map((v,i)=>'<div class="item">'+esc(v.who)+' · '+esc(v.service)+'<small>'+esc(v.date)+' · '+time(v.t)+' – '+time(v.end)+'</small><button class="outline" data-i="'+i+'">Cancel</button></div>').join('')||'No bookings yet.';
  }
- $('#list').onclick=e=>{if(e.target.dataset.i!=null){data.splice(+e.target.dataset.i,1);save(data);update()}};
+ $('#list').onclick=e=>{if(e.target.dataset.i!=null){data.splice(+e.target.dataset.i,1);notice('Booking cancelled.');save(data);update()}};
  $('#date').onchange=$('#service').onchange=update;update();
  submit(()=>{let t=+val('slot'),service=val('service'),who=val('who');if(!who)return notice('Enter a client name.');
  update();if(![...$('#slot').options].some(o=>o.value===String(t)))return notice('Choose another time.');
@@ -134,7 +134,7 @@ function leads(){
  }
  $('#find').oninput=update;
  $('#list').onchange=e=>{data[e.target.dataset.i].status=e.target.value;save(data);update()};
- $('#list').onclick=e=>{if(e.target.tagName==='BUTTON'){data.splice(e.target.dataset.i,1);save(data);update()}};
+ $('#list').onclick=e=>{if(e.target.tagName==='BUTTON'){data.splice(e.target.dataset.i,1);notice('Lead removed.');save(data);update()}};
  submit(()=>{let contact=val('contact'),name=val('who'),task=val('task');if(!name||!task||!contact)return notice('Complete all fields.');
  if(data.some(v=>v.contact.toLowerCase()===contact.toLowerCase()))return notice('Contact already exists. Search for the existing lead.');
  data.unshift({name,contact,task,amount:+val('amount'),status:'New'});notice('Lead added.');save(data);$('form').reset();$('#find').value='';update()});update()
@@ -147,7 +147,7 @@ function dashboard(){
  $('#summary').innerHTML='<small>Total revenue</small><output>'+money(sum('sales'))+'</output>'+sum('leads')+' enquiries · '+sum('won')+' won · '+(sum('leads')?(100*sum('won')/sum('leads')).toFixed(1)+'% conversion':'No conversion data');
  $('#list').innerHTML=data.map((v,i)=>'<div class="row"><button class="outline" data-edit="'+i+'">'+esc(v.month)+'</button>'+money(v.sales)+'<button aria-label="Remove '+esc(v.month)+'" class="outline" data-del="'+i+'">×</button></div><small>'+v.won+' of '+v.leads+' enquiries won</small><div class="chart"><i style="width:'+v.sales/max*100+'%"></i></div>').join('')
  }
- $('#list').onclick=e=>{const {edit,del}=e.target.dataset;if(del!=null){data.splice(del,1);save(data);update()}if(edit!=null){const v=data[edit];$('#period').value=v.month;$('#volume').value=v.leads;$('#won').value=v.won;$('#sales').value=v.sales}};
+ $('#list').onclick=e=>{const {edit,del}=e.target.dataset;if(del!=null){data.splice(del,1);notice('Period removed.');save(data);update()}if(edit!=null){const v=data[edit];$('#period').value=v.month;$('#volume').value=v.leads;$('#won').value=v.won;$('#sales').value=v.sales}};
  submit(()=>{const v={month:val('period'),leads:+val('volume'),won:+val('won'),sales:+val('sales')};
  if(!v.month||v.won>v.leads)return notice('Enter a period and ensure wins do not exceed enquiries.');
  let i=data.findIndex(a=>a.month.toLowerCase()===v.month.toLowerCase());data[i<0?data.length:i]=v;notice(i<0?'Period added.':'Period updated.');save(data);update()});update()
